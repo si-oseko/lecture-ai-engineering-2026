@@ -4,33 +4,85 @@
 
 <!-- アカウント ID・メールアドレス・トークン・パスワード・画面の URL は書かないでください。`aws sts get-caller-identity` の `Arn` にはメールアドレスが含まれるので貼りません。plan は、problem.md の STEP 3 の手順 5 のコマンド（`terraform show -no-color day7.tfplan | sed ...`）の結果から貼ります。終わらなかった STEP は、空欄のままでかまいません。 -->
 
-- STEP 3 の plan の最後の行：
+- STEP 3 の plan の最後の行：`Plan: 36 to add, 0 to change, 0 to destroy.`
 - STEP 3 の plan のうち、`aws_lambda_function.chat` のブロック（`# aws_lambda_function.chat will be created` の行から、対応する `}` まで）：
 
 ```text
+  # aws_lambda_function.chat will be created
+  + resource "aws_lambda_function" "chat" {
+      + architectures                  = (known after apply)
+      + arn                            = (known after apply)
+      + code_sha256                    = (known after apply)
+      + filename                       = "./.build/chat_lambda.zip"
+      + function_name                  = "simplechat-chat"
+      + handler                        = "index.lambda_handler"
+      + id                             = (known after apply)
+      + invoke_arn                     = (known after apply)
+      + last_modified                  = (known after apply)
+      + memory_size                    = 128
+      + package_type                   = "Zip"
+      + publish                        = false
+      + qualified_arn                  = (known after apply)
+      + qualified_invoke_arn           = (known after apply)
+      + region                         = "us-east-1"
+      + reserved_concurrent_executions = -1
+      + response_streaming_invoke_arn  = (known after apply)
+      + role                           = (known after apply)
+      + runtime                        = "python3.14"
+      + signing_job_arn                = (known after apply)
+      + signing_profile_version_arn    = (known after apply)
+      + skip_destroy                   = false
+      + source_code_hash               = "i2+E1BjWjPbR/epVBL9zyipYNUwFNI/aiULW4oGIrTw="
+      + source_code_size               = (known after apply)
+      + tags_all                       = {
+          + "Environment" = "Dev"
+          + "ManagedBy"   = "Terraform"
+          + "Project"     = "simplechat"
+        }
+      + timeout                        = 30
+      + version                        = (known after apply)
 
+      + environment {
+          + variables = {
+              + "MODEL_ID"                = "us.amazon.nova-lite-v1:0"
+              + "SHARED_BEDROCK_ROLE_ARN" = "arn:aws:iam::<ACCOUNT_ID>:role/simplechat-shared-bedrock"
+            }
+        }
+
+      + ephemeral_storage (known after apply)
+
+      + logging_config (known after apply)
+
+      + tracing_config (known after apply)
+    }
 ```
 
 - STEP 4 の apply の最後の行：
+`Apply complete! Resources: 36 added, 0 changed, 0 destroyed.`
 - STEP 4 の `cloudfront_distribution_id`：
+"E15DD1EA9QYUU4"
 - STEP 5 のログイン前の API の結果（`curl` の 1 行目）：
+HTTP/2 401
 - STEP 5 の Lambda のログ（STEP 5 の手順 7 のコマンドで表示された行）：
 
 ```text
-
+2026-12-02T12:02:19.165000+00:00 2026/12/02/[$LATEST]897eba389cca4eb1bd93ffc9fa189a72 Using model: us.amazon.nova-lite-v1:0
+2026-12-02T12:02:21.431000+00:00 2026/12/02/[$LATEST]897eba389cca4eb1bd93ffc9fa189a72 Bedrock response: {"output": {"message": {"content": [{"text": "そうですね！ウサギの耳は多くの人に愛されています。ウサギの耳は大きくてふわふわとしていて、とても愛らしい見た目をしています。耳はウサギのコミュニケーションの手段としても重要で、ウサギが興奮している時や緊張している時は耳をぴくぴく動かします。ウサギの耳は、その愛らしい姿からアニメや漫画などでも人気があります。\n\nまた、ウサギの耳の構造も興味深いです。ウサギの耳には多くの血管が通っており、体温調節にも役立っています。また、ウサギは耳を動かして周囲の音をよく聞き分けることができ、天敵から身を守るためにも重要な役割を果たしています。\n\nウサギの愛らしい外見は、多くの人に癒しと喜びをもたらしています。もし機会があれば、実際にウサギと触れ合ってみるのもいいかもしれませんね。"}], "role": "assistant"}}, "stopReason": "end_turn", "usage": {"inputTokens": 8, "outputTokens": 215, "totalTokens": 223, "cacheReadInputTokenCount": 0, "cacheWriteInputTokenCount": 0}}
+2026-12-02T12:02:21.446000+00:00 2026/12/02/[$LATEST]897eba389cca4eb1bd93ffc9fa189a72 REPORT RequestId: 292e427b-45ca-4af2-9765-485a8202a404    Duration: 4045.98 ms    Billed Duration: 4398 ms        Memory Size: 128 MB     Max Memory Used: 90 MB  Init Duration: 351.71 ms
 ```
 
 - 気づき・疑問：
+Azureよりterraformのデプロイが早いかも
 
 ## 宿題
 
 <!-- 基礎・実装・発展1・発展2の順に進め、できたところまで書いて提出します。 -->
 
-- どこまで進んだか：基礎 / 実装 / 発展1 / 発展2
-- やったこと：
+- どこまで進んだか：基礎
+- やったこと：手順にしたがい、terraformを使い環境のデプロイ、cloudfront経由でウェブアクセスして、chatにて会話、ログをチェック、環境の削除
 - 基礎の記録（動作・公開範囲・構成・月額試算。実装・発展1・発展2 は下の欄に書きます）：
-- AI ツールを使った箇所と、自分で確かめた範囲：
-- 気づき・疑問：
+- AI ツールを使った箇所と、自分で確かめた範囲：実行は自分で実施、一部動作しない部分はcopilotの支援を受けた。
+- 気づき・疑問：s.amazon.nova-lite-v1:0だと、典型的な会話してかできなそう
 
 ### 実装 の記録
 
@@ -74,6 +126,8 @@
 <!-- 宿題まで書き終え、もう AWS を使わないと決めたときに片付けて、この欄を書いて push します。
      期限を過ぎても発展を続ける場合は「後で行う」を選んで予定の時期を書き、片付けたらこの欄を書き直して push します。 -->
 
-- 片付けの状況：済 / 後で行う（予定の時期：　　）
+- 片付けの状況：済
 - `terraform destroy` の最後の行：
+Destroy complete! Resources: 36 destroyed.
 - state 用のバケットの削除（`delete-state-bucket.sh` の最後の行。バケット名に含まれるアカウント ID は伏せます）：
+バケット simplechat-tfstate-xxxxxxxxxxxx-us-east-1 を削除しました。
